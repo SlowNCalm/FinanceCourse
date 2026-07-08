@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Corporate Finance — Payout Policy & Valuation with Leverage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F1E8CD;
+    --paper-deep: #E7DAB4;
+    --paper-card: #F8F1DC;
+    --ink: #1F3B2C;
+    --ink-soft: #3F5C48;
+    --ink-faint: #6E8072;
+    --gold: #9C7527;
+    --gold-bright: #B8903E;
+    --burgundy: #7A2A2A;
+    --rule: rgba(31,59,44,0.28);
+    --rule-strong: rgba(31,59,44,0.55);
+    --shadow: 0 10px 30px rgba(31,59,44,0.12);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at top left, rgba(184,144,62,0.06), transparent 60%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Source Serif 4', Georgia, serif;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  ::selection{ background: rgba(156,117,39,0.28); }
+
+  a{ color:var(--burgundy); }
+
+  h1,h2,h3,h4{
+    font-family:'Cormorant Garamond', Georgia, serif;
+    font-weight:600;
+    color:var(--ink);
+    letter-spacing:0.01em;
+  }
+
+  .mono{
+    font-family:'IBM Plex Mono', monospace;
+  }
+
+  /* ---------- Guilloché texture (engraved-certificate pattern) ---------- */
+  .guilloche{
+    background-image: repeating-linear-gradient(115deg, rgba(31,59,44,0.05) 0px, rgba(31,59,44,0.05) 1px, transparent 1px, transparent 10px),
+                       repeating-linear-gradient(65deg, rgba(156,117,39,0.05) 0px, rgba(156,117,39,0.05) 1px, transparent 1px, transparent 10px);
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 28px;
+    background:rgba(241,232,205,0.92);
+    backdrop-filter: blur(6px);
+    border-bottom:1px solid var(--rule-strong);
+  }
+  .topbar .mark{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Cormorant Garamond', serif;
+    font-weight:700; font-size:20px; color:var(--ink);
+  }
+  .topbar .mark .seal-mini{
+    width:26px;height:26px;border-radius:50%;
+    border:1.5px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;color:var(--gold);
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .topbar nav{ display:flex; gap:22px; }
+  .topbar nav a{
+    text-decoration:none; color:var(--ink-soft);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px; letter-spacing:0.06em; text-transform:uppercase;
+    border-bottom:1px solid transparent; padding-bottom:2px;
+    transition: color .15s, border-color .15s;
+  }
+  .topbar nav a:hover{ color:var(--burgundy); border-color:var(--burgundy); }
+  .toc-toggle{
+    display:none; background:none; border:1px solid var(--rule-strong);
+    border-radius:6px; padding:6px 10px; font-family:'IBM Plex Mono',monospace;
+    font-size:11px; color:var(--ink); cursor:pointer;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    padding:88px 28px 64px;
+    text-align:center;
+    overflow:hidden;
+  }
+  .hero::before, .hero::after{
+    content:"";
+    position:absolute; left:50%; top:24px;
+    transform:translateX(-50%);
+    width:min(920px, 86%);
+    height:1px;
+    background:var(--rule-strong);
+  }
+  .hero::after{ top:auto; bottom:20px; }
+  .hero .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px; letter-spacing:0.22em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:18px;
+  }
+  .hero h1{
+    font-size:clamp(2.4rem, 5.2vw, 4.1rem);
+    margin:0 0 18px;
+    line-height:1.08;
+  }
+  .hero h1 em{ font-style:italic; color:var(--burgundy); }
+  .hero p.lede{
+    max-width:640px; margin:0 auto 34px;
+    color:var(--ink-soft); font-size:1.15rem;
+  }
+  .hero-seal{
+    width:120px; height:120px; margin:0 auto 30px;
+    border-radius:50%;
+    border:2px solid var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+  .hero-seal::before{
+    content:"";
+    position:absolute; inset:8px;
+    border-radius:50%;
+    border:1px dashed var(--gold-bright);
+  }
+  .hero-seal .inner{
+    font-family:'Cormorant Garamond',serif; font-style:italic;
+    font-size:13px; color:var(--gold); text-align:center; line-height:1.3;
+    width:70px;
+  }
+  .modules-preview{
+    display:flex; gap:18px; justify-content:center; flex-wrap:wrap;
+    max-width:820px; margin:0 auto;
+  }
+  .modules-preview a{
+    text-decoration:none;
+    display:block; width:320px; text-align:left;
+    background:var(--paper-card);
+    border:1px solid var(--rule);
+    border-radius:4px;
+    padding:20px 22px;
+    box-shadow:var(--shadow);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .modules-preview a:hover{ transform:translateY(-3px); box-shadow:0 16px 34px rgba(31,59,44,0.18); }
+  .modules-preview .num{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--gold);
+    letter-spacing:0.08em;
+  }
+  .modules-preview h3{ margin:6px 0 6px; font-size:1.4rem; color:var(--ink);}
+  .modules-preview p{ margin:0; font-size:0.92rem; color:var(--ink-soft); }
+
+  /* ---------- Page layout ---------- */
+  .page{
+    display:grid;
+    grid-template-columns: 250px minmax(0,1fr);
+    gap:0;
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 28px 100px;
+  }
+  .toc{
+    position:sticky; top:64px; align-self:start;
+    padding:34px 18px 40px 0;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    max-height:calc(100vh - 64px);
+    overflow-y:auto;
+  }
+  .toc .toc-module{ margin-bottom:22px; }
+  .toc .toc-module-title{
+    color:var(--burgundy); text-transform:uppercase; letter-spacing:0.08em;
+    font-size:11px; margin-bottom:8px; font-weight:600;
+  }
+  .toc ul{ list-style:none; margin:0; padding:0; }
+  .toc li{ margin-bottom:2px; }
+  .toc a{
+    display:block; text-decoration:none; color:var(--ink-soft);
+    padding:4px 8px; border-radius:3px; border-left:2px solid transparent;
+    transition: color .12s, border-color .12s, background .12s;
+  }
+  .toc a:hover, .toc a.active{
+    color:var(--ink); border-left-color:var(--gold);
+    background:rgba(156,117,39,0.08);
+  }
+
+  main{ padding:34px 0 0 44px; border-left:1px solid var(--rule); min-width:0; }
+
+  .module-banner{
+    padding:26px 0 18px;
+    border-bottom:2px solid var(--ink);
+    margin-bottom:40px;
+  }
+  .module-banner .tag{
+    font-family:'IBM Plex Mono',monospace; font-size:12px;
+    letter-spacing:0.18em; text-transform:uppercase; color:var(--gold);
+  }
+  .module-banner h2{ font-size:clamp(1.8rem,3vw,2.6rem); margin:8px 0 6px; }
+  .module-banner p{ color:var(--ink-soft); max-width:640px; margin:0; }
+
+  section.topic{
+    margin-bottom:52px;
+    scroll-margin-top:80px;
+  }
+  section.topic h3{
+    font-size:1.55rem;
+    display:flex; align-items:baseline; gap:12px;
+    margin-bottom:6px;
+  }
+  section.topic h3 .idx{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px; color:var(--gold); font-weight:500;
+  }
+  section.topic .intro{ color:var(--ink-soft); margin-top:0; }
+
+  section.topic h4{
+    font-size:1.05rem; margin:22px 0 8px; color:var(--ink);
+  }
+
+  ul.notes, ol.notes{ margin:8px 0 16px; padding-left:22px; }
+  ul.notes li, ol.notes li{ margin-bottom:6px; }
+
+  /* ---------- Formula seal ---------- */
+  .seal{
+    position:relative;
+    margin:22px 0;
+    padding:20px 26px;
+    background:var(--paper-card);
+    border:1px solid var(--gold);
+    border-radius:6px;
+    box-shadow: inset 0 0 0 3px rgba(156,117,39,0.08);
+  }
+  .seal::before{
+    content:"";
+    position:absolute; inset:5px;
+    border:1px dashed rgba(156,117,39,0.5);
+    border-radius:3px;
+    pointer-events:none;
+  }
+  .seal .seal-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:8px;
+  }
+  .seal .formula{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:1.05rem; color:var(--ink);
+    overflow-x:auto;
+  }
+  .seal .formula sub{ font-size:0.7em; }
+  .seal .caption{
+    margin-top:10px; font-family:'Source Serif 4',serif; font-size:0.88rem; color:var(--ink-soft);
+  }
+
+  /* ---------- Callouts ---------- */
+  .callout{
+    margin:18px 0; padding:16px 20px;
+    border-left:3px solid var(--burgundy);
+    background:rgba(122,42,42,0.05);
+    border-radius:0 4px 4px 0;
+  }
+  .callout .callout-title{
+    font-family:'IBM Plex Mono',monospace; font-size:11px;
+    text-transform:uppercase; letter-spacing:0.1em;
+    color:var(--burgundy); margin-bottom:6px; font-weight:600;
+  }
+  .callout.tip{ border-left-color:var(--ink-soft); background:rgba(63,92,72,0.06); }
+  .callout.tip .callout-title{ color:var(--ink-soft); }
+
+  /* ---------- Example box ---------- */
+  .example{
+    margin:20px 0; padding:18px 22px;
+    background:var(--paper-deep);
+    border-radius:6px;
+    border:1px solid var(--rule);
+  }
+  .example .callout-title{
+    font-family:'IBM Plex Mono',monospace; font-size:11px;
+    text-transform:uppercase; letter-spacing:0.1em; color:var(--gold);
+    margin-bottom:10px; font-weight:600;
+  }
+  .example table{ width:100%; border-collapse:collapse; margin-top:8px; font-size:0.92rem;}
+  .example td, .example th{
+    padding:6px 10px; border-bottom:1px solid var(--rule);
+    font-family:'IBM Plex Mono',monospace; font-size:0.85rem;
+    text-align:left;
+  }
+  .example th{ color:var(--ink-soft); font-weight:600; }
+
+  table.compare{
+    width:100%; border-collapse:collapse; margin:18px 0 26px; font-size:0.92rem;
+  }
+  table.compare th, table.compare td{
+    border:1px solid var(--rule); padding:10px 12px; text-align:left; vertical-align:top;
+  }
+  table.compare th{
+    background:var(--paper-deep); font-family:'IBM Plex Mono',monospace;
+    font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft);
+  }
+
+  .divider{
+    height:34px;
+    margin:8px 0 30px;
+    background-image: repeating-linear-gradient(90deg, var(--gold) 0 6px, transparent 6px 14px);
+    background-size: 14px 1px;
+    background-repeat: repeat-x;
+    background-position: center;
+    opacity:0.55;
+  }
+
+  footer{
+    text-align:center; padding:40px 20px 60px;
+    color:var(--ink-faint); font-family:'IBM Plex Mono',monospace; font-size:11.5px;
+    border-top:1px solid var(--rule); margin-top:20px;
+  }
+
+  @media (max-width: 880px){
+    .page{ grid-template-columns: 1fr; }
+    .toc{
+      position:fixed; top:58px; left:0; right:0; bottom:0;
+      background:var(--paper); z-index:60;
+      padding:20px; max-height:none;
+      transform:translateY(-110%);
+      transition:transform .22s ease;
+      border-top:1px solid var(--rule-strong);
+      overflow-y:auto;
+    }
+    .toc.open{ transform:translateY(0); }
+    main{ padding-left:0; border-left:none; padding-top:20px; }
+    .toc-toggle{ display:inline-block; }
+    .topbar nav{ display:none; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .modules-preview a{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="mark"><span class="seal-mini">§</span> Corporate Finance Ledger</div>
+  <nav>
+    <a href="#module-1">Module I — Payout Policy</a>
+    <a href="#module-2">Module II — Valuation with Leverage</a>
+  </nav>
+  <button class="toc-toggle" id="tocToggle">Contents ▾</button>
+</div>
+
+<div class="hero guilloche">
+  <div class="eyebrow">Course Notes · Two Modules</div>
+  <div class="hero-seal"><div class="inner">CORPORATE<br>FINANCE</div></div>
+  <h1>Payout Policy <em>&</em><br>Valuation with Leverage</h1>
+  <p class="lede">A reference companion covering how firms return cash to shareholders, and how debt financing changes the way projects and firms are valued.</p>
+  <div class="modules-preview">
+    <a href="#module-1">
+      <div class="num">MODULE I</div>
+      <h3>Payout Policy</h3>
+      <p>Dividends, homemade dividends, repurchases, taxes, signalling, splits, spin-offs.</p>
+    </a>
+    <a href="#module-2">
+      <div class="num">MODULE II</div>
+      <h3>Capital Budgeting & Valuation with Leverage</h3>
+      <p>WACC, APV, flow-to-equity, and how leverage changes the cost of capital.</p>
+    </a>
+  </div>
+</div>
+
+<div class="page">
+  <aside class="toc" id="tocSidebar">
+    <div class="toc-module">
+      <div class="toc-module-title">Module I — Payout Policy</div>
+      <ul>
+        <li><a href="#m1-1">1.1 Dividends</a></li>
+        <li><a href="#m1-2">1.2 Homemade dividends</a></li>
+        <li><a href="#m1-3">1.3 Share repurchases</a></li>
+        <li><a href="#m1-4">1.4 Personal taxes</a></li>
+        <li><a href="#m1-5">1.5 Tax disadvantage of dividends</a></li>
+        <li><a href="#m1-6">1.6 Payout vs. retention</a></li>
+        <li><a href="#m1-7">1.7 Signalling</a></li>
+        <li><a href="#m1-8">1.8 Stock dividends & splits</a></li>
+        <li><a href="#m1-9">1.9 Spin-offs</a></li>
+      </ul>
+    </div>
+    <div class="toc-module">
+      <div class="toc-module-title">Module II — Valuation with Leverage</div>
+      <ul>
+        <li><a href="#m2-1">2.1 Why leverage matters</a></li>
+        <li><a href="#m2-2">2.2 The WACC method</a></li>
+        <li><a href="#m2-3">2.3 The APV method</a></li>
+        <li><a href="#m2-4">2.4 The flow-to-equity method</a></li>
+        <li><a href="#m2-5">2.5 Comparing the three methods</a></li>
+        <li><a href="#m2-6">2.6 Unlevering & relevering beta</a></li>
+        <li><a href="#m2-7">2.7 MM Proposition II with taxes</a></li>
+        <li><a href="#m2-8">2.8 Worked example: APV</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main>
+
+    <!-- ============ MODULE 1 ============ -->
+    <div class="module-banner" id="module-1">
+      <div class="tag">Module I</div>
+      <h2>Payout Policy</h2>
+      <p>How firms distribute cash to shareholders, why the method of distribution matters (or doesn't), and what it signals to the market.</p>
+    </div>
+
+    <section class="topic" id="m1-1">
+      <h3><span class="idx">1.1</span> Dividends</h3>
+      <p class="intro">A dividend is a cash distribution from a firm to its shareholders, funded out of earnings or accumulated retained earnings.</p>
+      <h4>Types</h4>
+      <ul class="notes">
+        <li><strong>Regular dividend</strong> — paid on a predictable schedule (usually quarterly); the market expects it to continue.</li>
+        <li><strong>Special / extra dividend</strong> — a one-off payment, often larger, signalling that it is not part of the ongoing commitment.</li>
+        <li><strong>Liquidating dividend</strong> — a distribution treated as a return of capital rather than a distribution of earnings, often paid when a firm is winding down a segment.</li>
+      </ul>
+      <h4>Mechanics and key dates</h4>
+      <ul class="notes">
+        <li><strong>Declaration date</strong> — the board formally authorizes the dividend and it becomes a liability of the firm.</li>
+        <li><strong>Ex-dividend date</strong> — the first day the stock trades without the right to the upcoming dividend. Anyone buying on or after this date does not receive it.</li>
+        <li><strong>Record date</strong> — the firm checks its records to see who is a registered shareholder eligible for payment.</li>
+        <li><strong>Payment date</strong> — cash is actually distributed.</li>
+      </ul>
+      <div class="seal">
+        <div class="seal-label">Ex-dividend price drop</div>
+        <div class="formula">P<sub>cum</sub> − P<sub>ex</sub> ≈ Div × (1 − t<sub>d</sub>) / (1 − t<sub>cg</sub>)</div>
+        <div class="caption">In a frictionless world with no taxes, the share price should fall by exactly the dividend amount on the ex-dividend date. Once personal taxes on dividends (t<sub>d</sub>) and capital gains (t<sub>cg</sub>) are unequal, the price drop deviates from the dividend amount — this is one of the empirical tests used to infer the market's effective dividend tax penalty.</div>
+      </div>
+    </section>
+
+    <section class="topic" id="m1-2">
+      <h3><span class="idx">1.2</span> Homemade dividends</h3>
+      <p class="intro">The Modigliani–Miller (M&M) payout irrelevance result: in perfect capital markets — no taxes, no transaction costs, no asymmetric information, and investment policy held fixed — a firm's choice of dividend policy does not affect its share price or shareholder wealth.</p>
+      <ul class="notes">
+        <li>If a shareholder wants cash but the firm doesn't pay a dividend, they can create a <strong>homemade dividend</strong> by selling a proportional number of shares themselves.</li>
+        <li>If a shareholder receives a dividend but wants to keep the money invested, they can use the cash to buy more shares, effectively undoing the payout.</li>
+        <li>Because investors can replicate any payout policy on their own, the firm's payout choice adds no value — it merely repackages the same total wealth into either cash-in-hand or share value.</li>
+      </ul>
+      <div class="callout tip">
+        <div class="callout-title">Why this matters</div>
+        M&M irrelevance is a benchmark, not a description of reality. It tells you that any effect payout policy actually has on value must come from one of the frictions it assumes away: taxes, transaction costs, agency costs, or information asymmetry. Everything else in this module is really about relaxing one of those assumptions.
+      </div>
+    </section>
+
+    <section class="topic" id="m1-3">
+      <h3><span class="idx">1.3</span> Share repurchases</h3>
+      <p class="intro">Instead of (or alongside) paying a dividend, a firm can use cash to buy back its own shares on the market, reducing shares outstanding.</p>
+      <h4>Methods</h4>
+      <ul class="notes">
+        <li><strong>Open market repurchase</strong> — the firm buys shares gradually on the exchange, like any other investor. The most common method.</li>
+        <li><strong>Tender offer</strong> — the firm offers to buy back a fixed number of shares at a stated price (usually at a premium to market), open for a limited window.</li>
+        <li><strong>Dutch auction</strong> — shareholders submit the price at which they are willing to sell; the firm pays the lowest price that lets it buy the target quantity.</li>
+        <li><strong>Targeted repurchase</strong> — the firm buys shares directly from a specific large holder, often to eliminate a threat of takeover (historically called <em>greenmail</em>).</li>
+      </ul>
+      <h4>Repurchases vs. dividends in perfect markets</h4>
+      <p>Under M&M assumptions, a repurchase and an equivalent-value dividend leave shareholders equally well off: total shareholder wealth is unchanged, only its split between cash and share value differs.</p>
+      <div class="example">
+        <div class="callout-title">Worked comparison</div>
+        <p>Firm has 100 shares outstanding at $50 (equity value $5,000) and $500 of excess cash it wants to distribute.</p>
+        <table>
+          <tr><th></th><th>Pay $5/share dividend</th><th>Repurchase $500 of stock</th></tr>
+          <tr><td>Share price after</td><td>$45 (falls by dividend)</td><td>$50 (unchanged — cash and shares leave in the same proportion)</td></tr>
+          <tr><td>Shares outstanding</td><td>100</td><td>90 (10 shares bought back at $50)</td></tr>
+          <tr><td>Shareholder holding 1 share</td><td>$45 stock + $5 cash = $50</td><td>$50 stock (unless they sold into the repurchase)</td></tr>
+        </table>
+      </div>
+      <div class="callout">
+        <div class="callout-title">Where they diverge in practice</div>
+        Repurchases are more flexible (no expectation of repetition), more tax-efficient in most jurisdictions since capital gains are often taxed lower than dividend income and only realized when shareholders choose to sell, and mechanically increase EPS by shrinking the share count. They are also used to offset dilution from employee stock option programs and can be timed to signal that management believes shares are undervalued.
+      </div>
+    </section>
+
+    <section class="topic" id="m1-4">
+      <h3><span class="idx">1.4</span> Personal taxes</h3>
+      <p class="intro">Once shareholder-level taxes are introduced, dividends and capital gains are frequently taxed differently, which breaks M&M irrelevance.</p>
+      <ul class="notes">
+        <li><strong>Dividend income</strong> is typically taxed at the investor's dividend tax rate the year it is received, with no ability to defer.</li>
+        <li><strong>Capital gains</strong> are taxed only when realized (the investor sells), and often at a lower statutory rate — giving investors a <em>timing option</em> that dividends don't offer.</li>
+        <li>Different investors face different marginal rates: tax-exempt investors (pension funds, endowments) are indifferent between the two; high-bracket individuals often prefer capital gains; some institutions actually prefer dividends (e.g., corporations receiving dividends from other corporations may benefit from a dividends-received deduction).</li>
+      </ul>
+      <div class="seal">
+        <div class="seal-label">Effective after-tax dividend value</div>
+        <div class="formula">After-tax cash to investor = Div × (1 − t<sub>d</sub>)</div>
+        <div class="caption">Compare against the after-tax proceeds from an equivalent share sale, Gain × (1 − t<sub>cg</sub>), to see which distribution channel leaves the investor better off.</div>
+      </div>
+      <div class="callout tip">
+        <div class="callout-title">Clientele effect</div>
+        Because tax preferences differ across investor types, firms tend to attract a "clientele" of investors whose tax situation matches the firm's payout policy — high-dividend stocks draw low-tax-rate or tax-exempt holders, low-payout growth stocks draw high-bracket individuals. This implies a firm can't necessarily raise its value just by changing payout policy, since it primarily reshuffles which investors hold the stock.
+      </div>
+    </section>
+
+    <section class="topic" id="m1-5">
+      <h3><span class="idx">1.5</span> Tax disadvantage of dividends</h3>
+      <p class="intro">In most tax systems, corporate earnings distributed as dividends are effectively taxed twice: once at the corporate level (corporate income tax) and again at the personal level (dividend tax) when received by the shareholder.</p>
+      <div class="seal">
+        <div class="seal-label">Total tax on distributed corporate earnings</div>
+        <div class="formula">Effective rate = 1 − (1 − t<sub>c</sub>)(1 − t<sub>d</sub>)</div>
+        <div class="caption">t<sub>c</sub> is the corporate tax rate and t<sub>d</sub> is the personal dividend tax rate. Retained earnings that generate a capital gain instead are taxed as 1 − (1 − t<sub>c</sub>)(1 − t<sub>cg</sub>) — lower whenever t<sub>cg</sub> &lt; t<sub>d</sub>, which is the typical case.</div>
+      </div>
+      <ul class="notes">
+        <li>This double-taxation wedge is the core reason many finance textbooks treat repurchases as tax-favored relative to dividends.</li>
+        <li>Some tax systems reduce or eliminate the wedge — dividend imputation credits, lower qualified-dividend rates, or exemptions for pension accounts — which weakens this disadvantage and helps explain why dividend policy differs by country.</li>
+      </ul>
+    </section>
+
+    <section class="topic" id="m1-6">
+      <h3><span class="idx">1.6</span> Payout versus retention</h3>
+      <p class="intro">Every dollar of free cash flow a firm generates faces a choice: pay it out to shareholders, or retain it to fund investment (or hold as a cash buffer).</p>
+      <h4>The case for retention</h4>
+      <ul class="notes">
+        <li>If the firm has positive-NPV projects, retaining cash to fund them (rather than raising costly external capital) can create value.</li>
+        <li>Retained cash avoids the transaction costs and potential underpricing associated with issuing new equity or debt.</li>
+      </ul>
+      <h4>The case for payout</h4>
+      <ul class="notes">
+        <li><strong>Agency costs of free cash flow (Jensen, 1986):</strong> managers holding surplus cash have discretion to spend it on low-return projects, perks, or empire-building acquisitions rather than returning it to shareholders. Committing to a payout disciplines managers by reducing the cash under their control.</li>
+        <li>Once a firm has exhausted its positive-NPV opportunities, retaining additional cash earns at best a market return — shareholders can usually redeploy that cash themselves at least as well.</li>
+      </ul>
+      <div class="callout">
+        <div class="callout-title">The trade-off in one line</div>
+        Retention is valuable only up to the point where the firm runs out of investments earning more than shareholders' opportunity cost of capital; beyond that point, retained cash is a value-destroying agency risk, not a value-creating reserve.
+      </div>
+    </section>
+
+    <section class="topic" id="m1-7">
+      <h3><span class="idx">1.7</span> Signalling</h3>
+      <p class="intro">Under asymmetric information, managers know more about the firm's future prospects than outside investors. Payout decisions can act as a credible signal of that private information, because they are costly to fake.</p>
+      <ul class="notes">
+        <li><strong>Dividend signalling (Bhattacharya, and others):</strong> raising the dividend signals management's confidence that future cash flows can sustain it — cutting a dividend is read as very bad news, which is why managers are reluctant to raise dividends unless they expect the higher level to be sustainable.</li>
+        <li><strong>Lintner's model of dividend smoothing:</strong> managers set dividends as a partial adjustment toward a long-run target payout ratio, rather than resetting them every period to match current earnings. This produces the smooth, sticky dividend paths observed empirically, and reinforces why dividend cuts are so informative — they only happen when management sees no other option.</li>
+        <li><strong>Repurchase signalling:</strong> an open-market repurchase can signal that management believes the stock is undervalued, since the firm is effectively buying its own shares "on sale." Tender offers, which commit the firm at a fixed premium, tend to be an even stronger signal than open-market buybacks.</li>
+      </ul>
+      <div class="callout tip">
+        <div class="callout-title">Dividends vs. repurchases as signals</div>
+        Dividends signal a belief about the sustainability of future cash flows (a repeated commitment); repurchases signal a belief that the current share price undervalues the firm today (a one-time opportunistic action). This is one reason firms often use both tools for different purposes.
+      </div>
+    </section>
+
+    <section class="topic" id="m1-8">
+      <h3><span class="idx">1.8</span> Stock dividends and splits</h3>
+      <p class="intro">A stock dividend or stock split distributes additional shares to existing holders in proportion to their current holdings — no cash leaves the firm.</p>
+      <ul class="notes">
+        <li><strong>Stock split</strong> (e.g., 2-for-1): shareholders receive one additional share for each share held; the share price roughly halves so that total equity value is unchanged.</li>
+        <li><strong>Stock dividend:</strong> economically identical to a split, typically used for smaller proportional increases (e.g., a 10% stock dividend), and often has different accounting treatment (moving an amount from retained earnings to paid-in capital) even though the economics are the same.</li>
+        <li><strong>Reverse split</strong> (e.g., 1-for-10): reduces the share count and proportionally raises the price — often used to avoid delisting when a price falls too low, or to make shares appear more "respectable" to institutional investors with minimum-price mandates.</li>
+      </ul>
+      <div class="callout tip">
+        <div class="callout-title">M&M logic applies again</div>
+        A split changes the number of slices the same pie is cut into — it does not change the size of the pie. There is no direct wealth effect; any market reaction to a split announcement is really a reaction to what the split signals (commonly, that management expects continued strong performance, or wants to move the price into a more liquid trading range for smaller investors).
+      </div>
+    </section>
+
+    <section class="topic" id="m1-9">
+      <h3><span class="idx">1.9</span> Spin-offs</h3>
+      <p class="intro">A spin-off distributes shares of a subsidiary or division to the parent company's existing shareholders, creating a new, independently traded company — a non-cash form of payout.</p>
+      <h4>Why firms spin off divisions</h4>
+      <ul class="notes">
+        <li><strong>Focus:</strong> lets each business be run and valued as a "pure play," which can help investors and management concentrate on distinct strategies rather than a diversified conglomerate structure.</li>
+        <li><strong>Information / valuation:</strong> separately traded shares give the market a cleaner signal of each unit's performance, which can reduce the "conglomerate discount" often observed when unrelated businesses are bundled together.</li>
+        <li><strong>Avoiding cross-subsidization:</strong> removes the risk that a strong division's cash flow is used to prop up a weak one, and can sharpen incentives for each unit's management.</li>
+        <li><strong>Tax efficiency:</strong> in many jurisdictions, a spin-off can be structured to be tax-free to shareholders, unlike an outright sale of the division, which would typically trigger a taxable gain at the corporate level.</li>
+      </ul>
+      <div class="callout">
+        <div class="callout-title">Spin-off vs. sale vs. carve-out</div>
+        A <em>sale</em> converts the division into cash (and a tax bill) for the parent. An <em>equity carve-out</em> (IPO of a minority stake in the subsidiary) raises new cash while the parent retains control. A <em>spin-off</em> raises no new cash — it simply redistributes existing ownership, making it the most purely payout-like of the three.
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ============ MODULE 2 ============ -->
+    <div class="module-banner" id="module-2">
+      <div class="tag">Module II</div>
+      <h2>Capital Budgeting & Valuation with Leverage</h2>
+      <p>Once a firm uses debt, the choice of discount-rate method matters. This module covers the three standard approaches and how leverage changes the cost of capital itself.</p>
+    </div>
+
+    <section class="topic" id="m2-1">
+      <h3><span class="idx">2.1</span> Why leverage matters for valuation</h3>
+      <p class="intro">Interest payments on debt are tax-deductible, so debt financing creates a tax shield that adds value relative to an all-equity capital structure — this is the central complication that all three valuation methods below are built to handle.</p>
+      <ul class="notes">
+        <li>An unlevered (all-equity) firm's value depends only on its operating assets.</li>
+        <li>A levered firm's value equals the value it would have unlevered, <em>plus</em> the present value of the tax savings from debt, <em>minus</em> the present value of any costs of financial distress that leverage introduces.</li>
+        <li>Three methods are used in practice to capture this, differing in where the leverage effect enters the calculation: discount rate (WACC), an explicit added term (APV), or the cash flows themselves (FTE).</li>
+      </ul>
+    </section>
+
+    <section class="topic" id="m2-2">
+      <h3><span class="idx">2.2</span> The WACC method</h3>
+      <p class="intro">Discount the project's unlevered free cash flows at the weighted average cost of capital, which already blends in the tax benefit of debt through the after-tax cost of debt term.</p>
+      <div class="seal">
+        <div class="seal-label">Weighted average cost of capital</div>
+        <div class="formula">r<sub>WACC</sub> = (E / V) × r<sub>E</sub> + (D / V) × r<sub>D</sub> × (1 − T<sub>c</sub>)</div>
+        <div class="caption">E and D are the market values of equity and debt, V = E + D, r<sub>E</sub> and r<sub>D</sub> are the costs of equity and debt, and T<sub>c</sub> is the corporate tax rate.</div>
+      </div>
+      <ul class="notes">
+        <li>Value the project by discounting its <strong>unlevered free cash flows</strong> (as if all-equity financed) at r<sub>WACC</sub>.</li>
+        <li>Works cleanly when the firm maintains a <strong>constant debt-to-value ratio</strong> over time — the assumption baked into the formula.</li>
+        <li>Simple to apply and widely used in practice, but becomes unreliable if leverage is expected to change significantly over the life of the project.</li>
+      </ul>
+    </section>
+
+    <section class="topic" id="m2-3">
+      <h3><span class="idx">2.3</span> The APV method</h3>
+      <p class="intro">Adjusted Present Value separates the investment decision from the financing decision: value the project as if unlevered, then add the value contributed by financing side effects.</p>
+      <div class="seal">
+        <div class="seal-label">Adjusted present value</div>
+        <div class="formula">APV = V<sup>U</sup> + PV(Tax Shield) − PV(Financial Distress Costs)</div>
+        <div class="caption">V<sup>U</sup> is the value of the unlevered project (discount unlevered FCF at r<sub>U</sub>, the unlevered cost of capital). The tax shield is typically discounted at r<sub>D</sub> if debt levels are fixed in dollar terms, or at r<sub>U</sub> if debt scales with firm value.</div>
+      </div>
+      <ul class="notes">
+        <li>Best suited to situations where the <strong>capital structure changes over time</strong> — LBOs, projects with a pre-set debt paydown schedule, or firms not targeting a constant D/V ratio.</li>
+        <li>Makes the financing benefit explicit and separately auditable, rather than folding it into a single blended discount rate.</li>
+        <li>Requires an explicit estimate (or assumption) about expected costs of financial distress, which are harder to quantify than the tax shield.</li>
+      </ul>
+    </section>
+
+    <section class="topic" id="m2-4">
+      <h3><span class="idx">2.4</span> The flow-to-equity (FTE) method</h3>
+      <p class="intro">Rather than valuing the whole firm and then subtracting debt, FTE values the equity claim directly by discounting cash flows that remain <em>after</em> interest and debt repayments, at the levered cost of equity.</p>
+      <div class="seal">
+        <div class="seal-label">Flow to equity</div>
+        <div class="formula">FTE = Unlevered FCF − Interest × (1 − T<sub>c</sub>) − Net Debt Repayment</div>
+        <div class="caption">Discount FTE at r<sub>E</sub>, the levered cost of equity, to get the value of equity directly.</div>
+      </div>
+      <ul class="notes">
+        <li>Particularly useful for valuing <strong>financial institutions</strong> (banks, insurers) where debt (deposits, policy liabilities) is part of core operations rather than a separable financing choice.</li>
+        <li>Requires explicitly modeling the debt schedule (interest and principal payments) period by period, which is more work than WACC but consistent with APV's flexibility on changing leverage.</li>
+      </ul>
+    </section>
+
+    <section class="topic" id="m2-5">
+      <h3><span class="idx">2.5</span> Comparing the three methods</h3>
+      <table class="compare">
+        <tr><th>Method</th><th>What you discount</th><th>Discount rate</th><th>Best suited for</th></tr>
+        <tr>
+          <td class="mono">WACC</td>
+          <td>Unlevered free cash flow</td>
+          <td class="mono">r<sub>WACC</sub></td>
+          <td>Constant target debt-to-value ratio; standard corporate projects</td>
+        </tr>
+        <tr>
+          <td class="mono">APV</td>
+          <td>Unlevered FCF + tax shield (separately)</td>
+          <td class="mono">r<sub>U</sub> for FCF, r<sub>D</sub> or r<sub>U</sub> for shield</td>
+          <td>Changing capital structure — LBOs, scheduled debt paydowns</td>
+        </tr>
+        <tr>
+          <td class="mono">FTE</td>
+          <td>Levered cash flow to equity</td>
+          <td class="mono">r<sub>E</sub></td>
+          <td>Financial firms; when you want equity value directly</td>
+        </tr>
+      </table>
+      <div class="callout tip">
+        <div class="callout-title">They should agree</div>
+        Applied consistently to the same project and the same assumptions about future leverage, all three methods produce the same firm and equity values. The choice between them is about which is easiest to implement given how the firm's capital structure is expected to evolve — not about which gives a "better" answer.
+      </div>
+    </section>
+
+    <section class="topic" id="m2-6">
+      <h3><span class="idx">2.6</span> Unlevering and relevering beta</h3>
+      <p class="intro">To move between a firm's observed (levered) beta and the beta its assets would have with no debt, use the Hamada relationship, which combines M&M with corporate taxes.</p>
+      <div class="seal">
+        <div class="seal-label">Hamada equation</div>
+        <div class="formula">β<sub>U</sub> = β<sub>L</sub> / [1 + (1 − T<sub>c</sub>)(D / E)]</div>
+        <div class="caption">β<sub>L</sub> is the observed equity (levered) beta, β<sub>U</sub> is the asset (unlevered) beta. Rearranged: β<sub>L</sub> = β<sub>U</sub> × [1 + (1 − T<sub>c</sub>)(D / E)].</div>
+      </div>
+      <ul class="notes">
+        <li>Used to compare firms with different capital structures on a like-for-like basis — unlever a set of comparable companies' betas, average the unlevered betas, then relever at the target firm's own D/E ratio.</li>
+        <li>Assumes debt beta ≈ 0 (debt is close to risk-free); if debt carries meaningful systematic risk, a more general formula that includes β<sub>D</sub> is used instead.</li>
+      </ul>
+    </section>
+
+    <section class="topic" id="m2-7">
+      <h3><span class="idx">2.7</span> MM Proposition II with taxes</h3>
+      <p class="intro">As a firm adds leverage, its cost of equity rises to compensate shareholders for the extra financial risk — but the tax shield means the overall WACC still declines as leverage increases (up to the point where distress costs start to dominate).</p>
+      <div class="seal">
+        <div class="seal-label">Cost of levered equity</div>
+        <div class="formula">r<sub>E</sub> = r<sub>U</sub> + (r<sub>U</sub> − r<sub>D</sub>) × (D / E) × (1 − T<sub>c</sub>)</div>
+        <div class="caption">r<sub>U</sub> is the unlevered (asset) cost of capital. As D/E rises, r<sub>E</sub> rises linearly — equity holders demand a higher return for bearing more financial risk — but the (1 − T<sub>c</sub>) term means the increase is dampened relative to the no-tax version of MM Proposition II.</div>
+      </div>
+      <div class="callout">
+        <div class="callout-title">The trade-off theory picture</div>
+        Under MM with taxes alone, value would keep rising with leverage forever (more debt, more tax shield). In practice, firms don't lever up to 100% debt because rising leverage also increases the probability and expected cost of financial distress — bankruptcy costs, lost customers/suppliers, and agency conflicts between debt and equity holders. The optimal capital structure balances the marginal tax shield against the marginal expected distress cost.
+      </div>
+    </section>
+
+    <section class="topic" id="m2-8">
+      <h3><span class="idx">2.8</span> Worked example: APV</h3>
+      <div class="example">
+        <div class="callout-title">Setup</div>
+        <p>A project requires a $10,000,000 initial investment and is expected to generate unlevered free cash flow of $1,500,000 per year in perpetuity. The unlevered cost of capital is r<sub>U</sub> = 10%. The firm will finance the project with $4,000,000 of permanent debt at r<sub>D</sub> = 6%, and the corporate tax rate is T<sub>c</sub> = 25%.</p>
+
+        <table>
+          <tr><th>Step</th><th>Calculation</th><th>Result</th></tr>
+          <tr>
+            <td>1. Unlevered value, V<sup>U</sup></td>
+            <td>$1,500,000 / 10%</td>
+            <td>$15,000,000</td>
+          </tr>
+          <tr>
+            <td>2. Unlevered NPV</td>
+            <td>$15,000,000 − $10,000,000</td>
+            <td>$5,000,000</td>
+          </tr>
+          <tr>
+            <td>3. Annual tax shield</td>
+            <td>$4,000,000 × 6% × 25%</td>
+            <td>$60,000 / yr</td>
+          </tr>
+          <tr>
+            <td>4. PV(tax shield)</td>
+            <td>$60,000 / 6% (perpetual debt, discount at r<sub>D</sub>)</td>
+            <td>$1,000,000</td>
+          </tr>
+          <tr>
+            <td>5. APV</td>
+            <td>$5,000,000 + $1,000,000</td>
+            <td><strong>$6,000,000</strong></td>
+          </tr>
+        </table>
+        <p style="margin-top:14px;">Because the debt is permanent (constant dollar amount), the tax shield is discounted at the cost of debt, r<sub>D</sub>, rather than r<sub>U</sub> — this is the standard convention when leverage is fixed in dollar terms rather than rebalanced to a target ratio.</p>
+      </div>
+      <div class="callout tip">
+        <div class="callout-title">Cross-check with WACC</div>
+        With E = $15,000,000 + $5,000,000 (project NPV accrues to equity) roughly and D = $4,000,000, you could back out an implied r<sub>WACC</sub> below 10% and discount the same unlevered FCF to arrive at the same $6,000,000 APV — confirming the two methods agree when applied consistently.
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  Corporate Finance Ledger — study reference for course use · Compiled notes, not a substitute for assigned readings
+</footer>
+
+<script>
+  // Mobile TOC toggle
+  const tocToggle = document.getElementById('tocToggle');
+  const tocSidebar = document.getElementById('tocSidebar');
+  if (tocToggle) {
+    tocToggle.addEventListener('click', () => {
+      tocSidebar.classList.toggle('open');
+    });
+    tocSidebar.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => tocSidebar.classList.remove('open'));
+    });
+  }
+
+  // Scrollspy: highlight active TOC entry
+  const sections = document.querySelectorAll('section.topic');
+  const tocLinks = document.querySelectorAll('.toc a');
+  const spy = () => {
+    let currentId = null;
+    sections.forEach(sec => {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top <= 120) currentId = sec.id;
+    });
+    tocLinks.forEach(link => {
+      link.classList.toggle('active', link.getAttribute('href') === '#' + currentId);
+    });
+  };
+  document.addEventListener('scroll', spy, { passive: true });
+  spy();
+</script>
+
+</body>
+</html>
